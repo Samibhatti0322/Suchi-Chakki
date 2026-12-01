@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { toast } from 'sonner';
 import { API_BASE_URL } from '../../../../config';
+import { getCachedStoreName } from '../../../../store/StoreContext';
 import { sendWhatsAppMessage } from '../../../../utils/whatsappHelper';
 import { printIframeHtml } from '../../../../utils/printHelpers';
 import {
@@ -12,7 +13,7 @@ import {
 
 export function usePrintSlip(order, open) {
   const [storeSettings, setStoreSettings] = useState({
-    name: 'SUCHI CHAKKI',
+    name: getCachedStoreName().toUpperCase(),
     address: 'Main Bazaar, Lahore',
     phone: '+92 322 8483029',
     tagline: 'Pure & Fresh Processing',
@@ -38,7 +39,7 @@ export function usePrintSlip(order, open) {
         .then(data => {
           if (data.success && data.settings) {
             setStoreSettings({
-              name: data.settings.storeName || 'SUCHI CHAKKI',
+              name: data.settings.storeName || getCachedStoreName().toUpperCase(),
               address: data.settings.address || 'Main Bazaar, Lahore',
               phone: data.settings.phone || '+92 322 8483029',
               tagline: 'Pure & Fresh Processing',

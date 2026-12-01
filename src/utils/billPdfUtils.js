@@ -1,5 +1,6 @@
 // pdf generate karne ke liye jspdf library
 import { API_BASE_URL } from '../config';
+import { getCachedStoreName } from '../store/StoreContext';
 
 // jsPDF built-in fonts (courier, helvetica, times) only support ASCII/Latin-1.
 // Strip non-ASCII characters (e.g. Urdu, Arabic) and clean up leftover artifacts.
@@ -20,7 +21,7 @@ async function fetchBrandSettings() {
     const data = await res.json();
     if (data.success && data.settings) {
       return {
-        name: data.settings.storeName || 'SUCHI CHAKKI',
+        name: data.settings.storeName || getCachedStoreName().toUpperCase(),
         tagline: 'Pure & Fresh Processing',
         address: sanitizeForPdf(data.settings.address) || 'Main Bazaar, Lahore',
         phone: data.settings.phone || '+92 322 8483029',
@@ -31,7 +32,7 @@ async function fetchBrandSettings() {
     console.error('Error fetching brand settings for PDF:', err);
   }
   return {
-    name: 'SUCHI CHAKKI',
+    name: getCachedStoreName().toUpperCase(),
     tagline: 'Pure & Fresh Processing',
     address: 'Main Bazaar, Lahore',
     phone: '+92 322 8483029',

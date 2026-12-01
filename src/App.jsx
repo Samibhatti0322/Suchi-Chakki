@@ -3,6 +3,7 @@ import { useEffect, lazy, Suspense, useState } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { CartProvider } from './store/CartContext';
 import { AuthProvider, useAuth } from './store/AuthContext';
+import { StoreProvider, useStore } from './store/StoreContext';
 import { Toaster } from './components/common/sonner';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
@@ -188,7 +189,7 @@ function PageTitleUpdater({ storeName }) {
   const location = useLocation();
 
   useEffect(() => {
-    let title = 'Suchi Chakki';
+    let title = storeName || 'Atta Chakki';
     
     if (location.pathname.startsWith('/order-confirmation/')) {
       title = 'Order Confirmation';
@@ -222,116 +223,86 @@ function ScrollToTop() {
   return null;
 }
 
-export default function App() {
+function AppContent() {
   const { i18n } = useTranslation();
-  const [storeName, setStoreName] = useState('Suchi Chakki');
-  const [storeLogo, setStoreLogo] = useState(null);
+  const { storeName, storeLogo } = useStore();
 
-  // Fetching store settings from DB so store name, logo & PWA manifest are dynamic
+  // Update dynamic PWA manifest, favicon & apple-touch-icon whenever storeName or storeLogo changes
   useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        const response = await fetch(`${API_BASE_URL}/get_store_settings.php`);
-        const data = await response.json();
-        if (data.success && data.settings) {
-          const name = data.settings.storeName || 'Suchi Chakki';
-          const logo = data.settings.logo || null;
-          setStoreName(name);
-          setStoreLogo(logo);
+    const name = storeName || 'Atta Chakki';
+    const logo = storeLogo || null;
+    const origin = window.location.origin;
+    const logoUrl = logo || origin + '/pwa-192x192.png';
+    const absoluteLogoUrl = logoUrl.startsWith('http')
+      ? logoUrl
+      : (logoUrl.startsWith('/') ? origin + logoUrl : origin + '/' + logoUrl);
 
-          const origin = window.location.origin;
-          const logoUrl = logo || origin + '/pwa-192x192.png';
-          const absoluteLogoUrl = logoUrl.startsWith('http')
-            ? logoUrl
-            : (logoUrl.startsWith('/') ? origin + logoUrl : origin + '/' + logoUrl);
-
-          // 1. Update PWA manifest dynamically with store name & header logo
-          try {
-            let manifestLink = document.querySelector("link[rel='manifest']");
-            if (!manifestLink) {
-              manifestLink = document.createElement('link');
-              manifestLink.rel = 'manifest';
-              document.head.appendChild(manifestLink);
-            }
-            const updatedManifest = {
-              name: name,
-              short_name: name,
-              description: 'Fresh, hygienic, and authentic Chakki Atta and premium spices delivered straight to your doorstep.',
-              theme_color: '#8b6f47',
-              background_color: '#ffffff',
-              display: 'standalone',
-              start_url: origin + '/',
-              icons: [
-                {
-                  src: absoluteLogoUrl,
-                  sizes: '192x192',
-                  type: absoluteLogoUrl.endsWith('.svg') ? 'image/svg+xml' : 'image/png',
-                  purpose: 'any maskable'
-                },
-                {
-                  src: absoluteLogoUrl,
-                  sizes: '512x512',
-                  type: absoluteLogoUrl.endsWith('.svg') ? 'image/svg+xml' : 'image/png',
-                  purpose: 'any maskable'
-                },
-                {
-                  src: absoluteLogoUrl,
-                  sizes: 'any',
-                  type: absoluteLogoUrl.endsWith('.svg') ? 'image/svg+xml' : 'image/png',
-                  purpose: 'any'
-                }
-              ]
-            };
-            const blob = new Blob([JSON.stringify(updatedManifest)], { type: 'application/json' });
-            manifestLink.href = URL.createObjectURL(blob);
-          } catch (e) {
-            console.error("Could not update dynamic PWA manifest:", e);
-          }
-
-          // 2. Update Favicon dynamically with header logo
-          try {
-            let link = document.querySelector("link[rel~='icon']");
-            if (!link) {
-              link = document.createElement('link');
-              link.rel = 'icon';
-              document.head.appendChild(link);
-            }
-            if (logo) {
-              link.href = logo;
-            } else {
-              link.href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="%238b6f47"/><g transform="translate(8,8)" fill="none" stroke="%23fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/></g></svg>';
-            }
-
-            // 3. Update Apple Touch Icon dynamically for iOS Add to Home Screen
-            let appleLink = document.querySelector("link[rel='apple-touch-icon']");
-            if (!appleLink) {
-              appleLink = document.createElement('link');
-              appleLink.rel = 'apple-touch-icon';
-              document.head.appendChild(appleLink);
-            }
-            if (logo) {
-              appleLink.href = logo;
-            } else {
-              appleLink.href = '/pwa-192x192.png';
-            }
-          } catch (e) {
-            console.error("Could not update dynamic icons:", e);
-          }
-        }
-      } catch (error) {
-        console.error("Could not load store settings for title & logo:", error);
+    try {
+      let manifestLink = document.querySelector("link[rel='manifest']");
+      if (!manifestLink) {
+        manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        document.head.appendChild(manifestLink);
       }
-    };
-    
-    fetchSettings();
+      const updatedManifest = {
+        name: name,
+        short_name: name,
+        description: `${name} - Fresh, hygienic, and authentic Chakki Atta and premium spices delivered straight to your doorstep.`,
+        theme_color: '#8b6f47',
+        background_color: '#ffffff',
+        display: 'standalone',
+        start_url: origin + '/',
+        icons: [
+          {
+            src: absoluteLogoUrl,
+            sizes: '192x192',
+            type: absoluteLogoUrl.endsWith('.svg') ? 'image/svg+xml' : 'image/png',
+            purpose: 'any maskable'
+          },
+          {
+            src: absoluteLogoUrl,
+            sizes: '512x512',
+            type: absoluteLogoUrl.endsWith('.svg') ? 'image/svg+xml' : 'image/png',
+            purpose: 'any maskable'
+          },
+          {
+            src: absoluteLogoUrl,
+            sizes: 'any',
+            type: absoluteLogoUrl.endsWith('.svg') ? 'image/svg+xml' : 'image/png',
+            purpose: 'any'
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(updatedManifest)], { type: 'application/json' });
+      manifestLink.href = URL.createObjectURL(blob);
+    } catch (e) {
+      console.error("Could not update dynamic PWA manifest:", e);
+    }
 
-    const handleSettingsUpdate = () => {
-      fetchSettings();
-    };
-    
-    window.addEventListener('settingsUpdated', handleSettingsUpdate);
-    return () => window.removeEventListener('settingsUpdated', handleSettingsUpdate);
-  }, []);
+    try {
+      let link = document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      if (logo) {
+        link.href = logo;
+      } else {
+        link.href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="%238b6f47"/><g transform="translate(8,8)" fill="none" stroke="%23fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/></g></svg>';
+      }
+
+      let appleLink = document.querySelector("link[rel='apple-touch-icon']");
+      if (!appleLink) {
+        appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        document.head.appendChild(appleLink);
+      }
+      appleLink.href = logo || '/pwa-192x192.png';
+    } catch (e) {
+      console.error("Could not update dynamic icons:", e);
+    }
+  }, [storeName, storeLogo]);
 
 
 
@@ -421,6 +392,12 @@ export default function App() {
       </ErrorBoundary>
     </HelmetProvider>
   );
+}
 
-
+export default function App() {
+  return (
+    <StoreProvider>
+      <AppContent />
+    </StoreProvider>
+  );
 }

@@ -6,6 +6,7 @@ import { OrderStatusBadge } from '../../components/shared/OrderStatusBadge';
 import { API_BASE_URL } from '../../config';
 import { sendWhatsAppMessage } from '../../utils/whatsappHelper';
 import { printIframeHtml } from '../../utils/printHelpers';
+import { getCachedStoreName } from '../../store/StoreContext';
 import {
   translateText,
   getStatusLabel,
@@ -44,7 +45,7 @@ const HeaderLogo = ({ size = 40, logo = '' }) => {
 export function PrintOrderDetails({ order, open, onClose }) {
   const [lang, setLang] = useState('en');
   const [storeSettings, setStoreSettings] = useState({
-    name: 'SUCHI CHAKKI',
+    name: getCachedStoreName().toUpperCase(),
     address: 'Main Bazaar, Lahore',
     phone: '+92 322 8483029',
     tagline: 'Pure & Fresh Processing',
@@ -58,7 +59,7 @@ export function PrintOrderDetails({ order, open, onClose }) {
         .then(data => {
           if (data.success && data.settings) {
             setStoreSettings({
-              name: data.settings.storeName || 'SUCHI CHAKKI',
+              name: data.settings.storeName || getCachedStoreName().toUpperCase(),
               address: data.settings.address || 'Main Bazaar, Lahore',
               phone: data.settings.phone || '+92 322 8483029',
               tagline: 'Pure & Fresh Processing',

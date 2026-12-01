@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Download, X, Share2, PlusSquare } from 'lucide-react';
 import { useDynamicTranslation } from '../../hooks/useDynamicTranslation';
+import { useStore } from '../../store/StoreContext';
 
-export function PWAInstallPrompt({ storeName = "Suchi Chakki", storeLogo = null }) {
+export function PWAInstallPrompt({ storeName: propStoreName, storeLogo: propStoreLogo = null }) {
+  const { storeName: ctxStoreName, storeLogo: ctxStoreLogo } = useStore();
+  const storeName = propStoreName || ctxStoreName || 'Atta Chakki';
+  const storeLogo = propStoreLogo || ctxStoreLogo || null;
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const [isIOS, setIsIOS] = useState(false);

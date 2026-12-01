@@ -1,5 +1,6 @@
 import { useState, useEffect, lazy } from 'react';
 import { useCart } from '../../store/CartContext';
+import { useStore } from '../../store/StoreContext';
 import { API_BASE_URL } from '../../config';
 import { useDynamicTranslation } from '../../hooks/useDynamicTranslation';
 import { SEO } from '../../components/common/SEO';
@@ -21,10 +22,10 @@ import '../../components/features/customer/home/HomeSections.css';
 
 const UserReviews = lazy(() => import('@/components/features/customer/reviews/UserReviews').then(module => ({ default: module.UserReviews })));
 
-const DEFAULT_HERO_SLIDES = [
+const getDefaultHeroSlides = (storeName) => [
   {
     image: "https://images.unsplash.com/photo-1731082300550-8093311708ef?w=600&auto=format&fit=crop&q=70&fm=webp",
-    title: "Apka Bhrosa Apki Suchi Chakki",
+    title: `Apka Bhrosa, ${storeName}`,
     subtitle: "Premium quality flour, spices & cotton services. Ground fresh daily."
   },
   {
@@ -49,11 +50,11 @@ export function Homepage() {
   const [dbCategories, setDbCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [heroSlides, setHeroSlides] = useState(DEFAULT_HERO_SLIDES);
+  const { storeName } = useStore();
+  const [heroSlides, setHeroSlides] = useState(() => getDefaultHeroSlides(storeName));
   const [storySlides, setStorySlides] = useState(DEFAULT_STORY_SLIDES);
   const [featuredCoupons, setFeaturedCoupons] = useState([]);
   const [showCustomMixModal, setShowCustomMixModal] = useState(false);
-  const [storeName, setStoreName] = useState("Suchi Chakki");
   const { t, tDynamic, translateBatch, language } = useDynamicTranslation();
   const { addToCart } = useCart();
 
@@ -78,9 +79,6 @@ export function Homepage() {
         if (!isMounted) return;
 
         if (settingsData.success && settingsData.settings) {
-          if (settingsData.settings.storeName) {
-            setStoreName(settingsData.settings.storeName);
-          }
           if (settingsData.settings.heroSlides) {
             try {
               setHeroSlides(JSON.parse(settingsData.settings.heroSlides));

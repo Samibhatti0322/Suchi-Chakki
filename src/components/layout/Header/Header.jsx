@@ -6,6 +6,7 @@ import { useCart } from '@/store/CartContext';
 import { useAuth } from '@/store/AuthContext';
 import { LanguageToggle } from '@/components/common/LanguageToggle';
 import { useDynamicTranslation } from '@/hooks/useDynamicTranslation';
+import { useStore } from '@/store/StoreContext';
 import { toast } from 'sonner';
 import { useState, useEffect, useRef } from 'react';
 import { API_BASE_URL } from '@/config';
@@ -15,12 +16,11 @@ export function Header() {
   const { getTotalItems } = useCart();
   const { user } = useAuth();
   const { t, tDynamic, translateBatch, language } = useDynamicTranslation();
+  const { storeName, storeSettings: settings } = useStore();
   const itemCount = getTotalItems();
   const navigate = useNavigate();
   const location = useLocation();
   const headerRef = useRef(null);
-  const [storeName, setStoreName] = useState("Suchi Chakki");
-  const [settings, setSettings] = useState({});
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAnnouncementVisible, setIsAnnouncementVisible] = useState(true);
   const [notifications, setNotifications] = useState([]);
@@ -167,26 +167,6 @@ export function Header() {
       navigate('/');
     }
   };
-  const fetchSettings = async () => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/get_store_settings.php`);
-      const data = await response.json();
-      if (data.success && data.settings) {
-        if (data.settings.storeName) setStoreName(data.settings.storeName);
-        setSettings(data.settings);
-      }
-    } catch (error) {
-      console.error("Could not load store settings:", error);
-    }
-  };
-
-  useEffect(() => {
-    fetchSettings();
-    const handleSettingsUpdate = () => fetchSettings();
-    window.addEventListener('settingsUpdated', handleSettingsUpdate);
-    return () => window.removeEventListener('settingsUpdated', handleSettingsUpdate);
-  }, []);
-
   // Pre-translate storeName, announcement & notification texts (just like Homepage does for products)
   useEffect(() => {
     if (language === 'en') return;

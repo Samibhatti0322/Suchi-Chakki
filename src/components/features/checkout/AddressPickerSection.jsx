@@ -6,6 +6,7 @@ import { Input } from '../../common/input';
 import { Label } from '../../common/label';
 import { MapboxPicker } from '../../common/MapboxPicker';
 import { FALLBACK_CENTER } from '../../../utils/checkoutHelpers';
+import { useStore } from '../../../store/StoreContext';
 
 export function AddressPickerSection({
   orderType,
@@ -25,6 +26,7 @@ export function AddressPickerSection({
   handleHouseDetailsBlur,
   t
 }) {
+  const { storeName } = useStore();
   return (
     <Card className={`p-6 mb-6 transition-all duration-300 ${orderType !== 'delivery' ? 'opacity-50 pointer-events-none hidden' : ''}`}>
       <h3 className="mb-4 text-foreground flex items-center gap-2">
@@ -38,7 +40,7 @@ export function AddressPickerSection({
           <div>
             <p className="text-sm font-bold text-red-800">{t('Delivery Not Available')}</p>
             <p className="text-xs text-red-700 mt-1">
-              {t('Currently, Suchi Chakki only delivers within Lahore. Please change your order type to "Pickup" or update your area.')}
+              {t('Currently, Suchi Chakki only delivers within Lahore. Please change your order type to "Pickup" or update your area.').replace(/Suchi Chakki/g, storeName)}
             </p>
           </div>
         </div>

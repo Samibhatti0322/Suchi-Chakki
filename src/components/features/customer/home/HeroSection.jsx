@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
+import { useStore } from '@/store/StoreContext';
 
 export function HeroSection({ heroSlides, tDynamic }) {
+  const { storeName } = useStore();
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export function HeroSection({ heroSlides, tDynamic }) {
         <img
           key={currentSlide}
           src={activeSlide.image}
-          alt={activeSlide.title || "Suchi Chakki Hero"}
+          alt={activeSlide.title || `${storeName} Hero`}
           fetchpriority={currentSlide === 0 ? "high" : "auto"}
           loading={currentSlide === 0 ? "eager" : "lazy"}
           decoding="async"

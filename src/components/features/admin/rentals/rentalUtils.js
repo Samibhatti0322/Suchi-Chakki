@@ -1,4 +1,5 @@
 import { sendWhatsAppMessage } from '../../../../utils/whatsappHelper';
+import { getCachedStoreName } from '../../../../store/StoreContext';
 
 export const getOverdueDays = (rental) => {
   if (!rental) return 0;
@@ -96,7 +97,8 @@ export const generateWhatsAppReminder = (rental) => {
       ).toLocaleString()}`
     : `• Days Remaining: ${getDaysRemaining(rental)} day(s)`;
 
-  const message = `*SUCHI CHAKKI* 🌾
+  const storeName = getCachedStoreName();
+  const message = `*${storeName.toUpperCase()}* 🌾
 ───────────────────────────
 Hello *${rental.customer_name}*! 👋
 
@@ -141,7 +143,7 @@ ${
 Please return the item promptly or contact us to extend your rental.
 
 Thank you! 🙏
-Suchi Chakki - Fresh Flour Daily`.trim();
+${storeName} - Fresh Flour Daily`.trim();
 
   sendWhatsAppMessage(phone, message);
 };

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { API_BASE_URL } from '../../../../config';
 import { sendWhatsAppMessage } from '../../../../utils/whatsappHelper';
+import { getCachedStoreName } from '../../../../store/StoreContext';
 import { useCancelOrder } from '../../../../hooks/useCancelOrder';
 
 export function usePickupRequests() {
@@ -102,7 +103,8 @@ export function usePickupRequests() {
             if (found && found.phone) targetPhone = found.phone;
           }
           if (targetPhone) {
-            const message = `Assalam-o-Alaikum *${personnelName}*! 👋\n\nApko Suchi Chakki ki taraf se nayi Pickup Request assign hui hai:\n📦 *Pickup Request #${orderId}*\n\nBara-e-meherbani Delivery Portal check karein aur waqt par pickup mukammal karein.\nShukriya!`;
+            const storeName = getCachedStoreName();
+            const message = `Assalam-o-Alaikum *${personnelName}*! 👋\n\nApko ${storeName} ki taraf se nayi Pickup Request assign hui hai:\n📦 *Pickup Request #${orderId}*\n\nBara-e-meherbani Delivery Portal check karein aur waqt par pickup mukammal karein.\nShukriya!`;
             sendWhatsAppMessage(targetPhone, message);
           }
         }

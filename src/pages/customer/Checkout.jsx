@@ -5,6 +5,7 @@ import { Button } from '../../components/common/button';
 import { Card } from '../../components/common/card';
 import { useCart } from '../../store/CartContext';
 import { useAuth } from '../../store/AuthContext';
+import { useStore } from '../../store/StoreContext';
 import { API_BASE_URL } from '../../config';
 import { useTranslation } from 'react-i18next';
 import { SEO } from '../../components/common/SEO';
@@ -27,6 +28,7 @@ export function Checkout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
+  const { storeName } = useStore();
   const { cart, getTotalPrice, removeFromCart, clearCart } = useCart();
   const { t } = useTranslation();
 
@@ -229,7 +231,8 @@ export function Checkout() {
     <div className="relative min-h-screen">
       <SEO
         title="Checkout"
-        description="Complete your order at Suchi Chakki. Secure checkout for fresh flour and premium services."
+        description={`Complete your order at ${storeName}. Secure checkout for fresh flour and premium services.`}
+        noIndex={true}
       />
       {CAROUSEL_SLIDES.map((slide, i) => (
         <div

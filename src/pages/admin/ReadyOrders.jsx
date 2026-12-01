@@ -5,6 +5,7 @@ import { Button } from '../../components/common/button';
 import { toast } from 'sonner';
 import { API_BASE_URL } from '../../config';
 import { sendWhatsAppMessage } from '../../utils/whatsappHelper';
+import { getCachedStoreName } from '../../store/StoreContext';
 import { CheckCircle2, Loader2, PackageCheck, Truck, User, Phone, MapPin, MessageCircle, AlertCircle } from 'lucide-react';
 import { Pagination } from '../../components/common/Pagination';
 import {
@@ -163,7 +164,8 @@ export function ReadyOrders() {
 
         // Optional: Open WhatsApp message to rider
         if (sendWhatsApp && driverPhone) {
-          const message = `Assalam-o-Alaikum *${selectedDriverName}*! 👋\n\nApko Suchi Chakki ki taraf se Ready Delivery Order assign hua hai:\n📦 *Order #${assignModalOrder.id}*\n👤 Customer: ${assignModalOrder.customerName || 'Customer'}\n📞 Phone: ${assignModalOrder.phone || 'N/A'}\n📍 Address: ${assignModalOrder.deliveryAddress || 'N/A'}\n💰 Total Amount: Rs. ${assignModalOrder.total}\n\nDelivery Panel me check karein aur delivery complete karein.\nShukriya!`;
+          const storeName = getCachedStoreName();
+          const message = `Assalam-o-Alaikum *${selectedDriverName}*! 👋\n\nApko ${storeName} ki taraf se Ready Delivery Order assign hua hai:\n📦 *Order #${assignModalOrder.id}*\n👤 Customer: ${assignModalOrder.customerName || 'Customer'}\n📞 Phone: ${assignModalOrder.phone || 'N/A'}\n📍 Address: ${assignModalOrder.deliveryAddress || 'N/A'}\n💰 Total Amount: Rs. ${assignModalOrder.total}\n\nDelivery Panel me check karein aur delivery complete karein.\nShukriya!`;
           sendWhatsAppMessage(driverPhone, message);
         }
 

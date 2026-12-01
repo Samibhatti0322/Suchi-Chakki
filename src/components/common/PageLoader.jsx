@@ -1,5 +1,8 @@
 import React from 'react';
+import { useStore } from '@/store/StoreContext';
+
 export function PageLoader({ fullScreen = false, message = 'Loading fresh quality...' }) {
+  const { storeName } = useStore();
   return (
     <div
       className={`flex items-center justify-center transition-all duration-300 ${fullScreen
@@ -52,7 +55,7 @@ export function PageLoader({ fullScreen = false, message = 'Loading fresh qualit
           {/* Brand Name & Tagline */}
           <div className="text-center space-y-1 mb-4">
             <h3 className="text-base sm:text-lg font-extrabold tracking-wide text-gray-800 font-serif">
-              Suchi Chakki
+              {storeName}
             </h3>
             <p className="text-[11px] font-medium text-amber-800/80 tracking-wider">
               خالص اور تازہ چکی آٹا

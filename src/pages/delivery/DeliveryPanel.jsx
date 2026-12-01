@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/common/button';
 import { Card } from '../../components/common/card';
 import { useAuth } from '../../store/AuthContext';
+import { useStore } from '../../store/StoreContext';
 import { LanguageToggle } from '../../components/common/LanguageToggle';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -21,6 +22,7 @@ export function DeliveryPanel() {
   const [isDriverActive, setIsDriverActive] = useState(true);
   const [isTogglingStatus, setIsTogglingStatus] = useState(false);
   const { user, logout } = useAuth();
+  const { storeName } = useStore();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const trackingIntervals = useRef({}); // { [orderId]: intervalId }
@@ -404,15 +406,15 @@ export function DeliveryPanel() {
         : `💵 *Payment for Ready Goods:* Rs. ${remainingDue.toLocaleString()} (Cash on Delivery)`;
 
       const msg =
-        `🌟 *Suchi Chakki — Delivery & Grain Pickup!* 🌟\n\n` +
-        `Assalam-o-Alaikum! Our rider *${user?.name || 'Suchi Chakki Driver'}* is on the way to your location with your purchased goods, and will also collect your grain for grinding. 🛵💨\n\n` +
+        `🌟 *${storeName} — Delivery & Grain Pickup!* 🌟\n\n` +
+        `Assalam-o-Alaikum! Our rider *${user?.name || `${storeName} Driver`}* is on the way to your location with your purchased goods, and will also collect your grain for grinding. 🛵💨\n\n` +
         `📦 *ITEMS BEING DELIVERED:*\n${deliverText || '   No items\n'}\n` +
         `🌾 *GRAIN TO BE COLLECTED:*\n${collectText || '   Grain for grinding\n'}\n` +
         `-----------------------------------\n` +
         `${paymentMsg}\n` +
         `🚚 *Address:* ${order.deliveryAddress || order.shipping_address || 'Not provided'}\n\n` +
         `⚠️ *Note:* Please keep your raw grain ready for our rider. After bringing it to the chakki, we will weigh it, update your bill, and grind it fresh for final delivery.\n\n` +
-        `Thank you for choosing Suchi Chakki! JazakAllah! 🙏`;
+        `Thank you for choosing ${storeName}! JazakAllah! 🙏`;
 
       return getWhatsAppUrl(customerPhone, msg);
     }
@@ -434,13 +436,13 @@ export function DeliveryPanel() {
         : `💵 *Final Amount to Collect:* Rs. ${remainingDue.toLocaleString()} (Cash on Delivery)`;
 
       const msg =
-        `🌟 *Suchi Chakki — Fresh Flour On The Way!* 🌟\n\n` +
-        `Assalam-o-Alaikum! Your freshly ground flour is ready and our rider *${user?.name || 'Suchi Chakki Driver'}* is on the way to deliver it to you! 🛵💨\n\n` +
+        `🌟 *${storeName} — Fresh Flour On The Way!* 🌟\n\n` +
+        `Assalam-o-Alaikum! Your freshly ground flour is ready and our rider *${user?.name || `${storeName} Driver`}* is on the way to deliver it to you! 🛵💨\n\n` +
         `🌾 *FRESH FLOUR ITEMS:*\n${flourText}\n` +
         `-----------------------------------\n` +
         `${paymentMsg}\n` +
         `🚚 *Delivery Address:* ${order.deliveryAddress || order.shipping_address || 'Not provided'}\n\n` +
-        `Thank you for trusting Suchi Chakki! JazakAllah! 🙏🌾`;
+        `Thank you for trusting ${storeName}! JazakAllah! 🙏🌾`;
 
       return getWhatsAppUrl(customerPhone, msg);
     }
@@ -498,19 +500,19 @@ export function DeliveryPanel() {
     const isPickupReq = ['pickup_assigned', 'coming_for_pickup'].includes(order.status) || order.total === 0;
 
     const rawMessage =
-      `🌟 *Suchi Chakki — Order On The Way!* 🌟\n\n` +
+      `🌟 *${storeName} — Order On The Way!* 🌟\n\n` +
       `Assalam-o-Alaikum! Your order *#${order.id}* has been dispatched and is on its way. 🚚💨\n\n` +
       `📦 *ORDER DETAILS:*\n` +
       `${itemsText}\n` +
       `-----------------------------------\n` +
       `${isPickupReq ? `❗ *Amount:* TBD (Pickup Request)\n` : `${priceBreakdown}\n`}` +
       `🚚 *Delivery Address:* ${order.deliveryAddress || order.shipping_address || 'Not provided'}\n` +
-      `🧑‍💼 *Rider:* ${user?.name || 'Suchi Chakki Driver'}\n\n` +
+      `🧑‍💼 *Rider:* ${user?.name || `${storeName} Driver`}\n\n` +
       `Please keep your phone nearby so our rider can reach you easily.\n\n` +
-      `Thank you for choosing Suchi Chakki! JazakAllah! 🙏🌾`;
+      `Thank you for choosing ${storeName}! JazakAllah! 🙏🌾`;
 
     return getWhatsAppUrl(customerPhone, rawMessage);
-  }, [user]);
+  }, [user, storeName]);
 
   // Central helper: Send clean WhatsApp Customer update
   const shareLocationViaWhatsApp = useCallback(async (order) => {
@@ -540,7 +542,7 @@ export function DeliveryPanel() {
     const isPickup = ['pickup_assigned', 'coming_for_pickup'].includes(order.status) || order.total === 0;
 
     const rawMessage =
-      `🚚 *Suchi Chakki — Rider On The Way!* 🚚\n\n` +
+      `🚚 *${storeName} — Rider On The Way!* 🚚\n\n` +
       `Assalam-o-Alaikum *${order.customerName || 'Customer'}*! 👋\n\n` +
       `Aapka order *#${order.id}* dispatch ho gaya hai aur rider aapki taraf aa raha hai. 🛵💨\n\n` +
       `📦 *Order Summary:*\n${itemsText}\n` +
@@ -550,14 +552,14 @@ export function DeliveryPanel() {
         (advancePaid > 0 ? `✅ *Advance Paid:* Rs. ${advancePaid.toLocaleString()}\n` : '') +
         `❗ *Remaining Due:* Rs. ${remaining.toLocaleString()}\n`) +
       `\n📍 *Delivery Address:* ${order.deliveryAddress || order.shipping_address || 'Not provided'}\n` +
-      `🧑‍💼 *Rider:* ${user?.name || 'Suchi Chakki Driver'}\n\n` +
+      `🧑‍💼 *Rider:* ${user?.name || `${storeName} Driver`}\n\n` +
       `Apna phone paas rakhein taake rider aap tak asaani se pahunch sake.\n\n` +
       `Shukriya! JazakAllah! 🙏🌾`;
 
     toast.dismiss();
     setTimeout(() => sendWhatsAppMessage(customerPhone, rawMessage), 300);
     toast.success('✅ WhatsApp khul gaya! Customer ko details bhej di gayi hain.');
-  }, [user]);
+  }, [user, storeName]);
 
   // Update Status to Out-For-Delivery + Start Tracking
   const handleStartDelivery = async (order) => {
@@ -743,17 +745,17 @@ export function DeliveryPanel() {
             }
 
             const deliveredMsg =
-              `✅ *Suchi Chakki — Order Delivered Successfully!* ✅\n\n` +
+              `✅ *${storeName} — Order Delivered Successfully!* ✅\n\n` +
               `Assalam-o-Alaikum! Your order *#${order.id}* has been successfully delivered to you. 🎉\n\n` +
               `📦 *DELIVERED ITEMS:*\n` +
               `${itemsText}\n` +
               `-----------------------------------\n` +
               `${paymentMessage}\n` +
               `🚚 *Delivery Address:* ${order.deliveryAddress || order.shipping_address || 'Not provided'}\n` +
-              `🧑‍💼 *Delivered By:* ${user?.name || 'Suchi Chakki Driver'}\n\n` +
+              `🧑‍💼 *Delivered By:* ${user?.name || `${storeName} Driver`}\n\n` +
               `We hope you are satisfied with our pure and fresh products. 🌾\n` +
               `If you have any feedback or queries, please feel free to reach out to us.\n\n` +
-              `Thank you for trusting Suchi Chakki! JazakAllah! ⭐🙏`;
+              `Thank you for trusting ${storeName}! JazakAllah! ⭐🙏`;
 
             setTimeout(() => {
               sendWhatsAppMessage(order.phone, deliveredMsg);
@@ -849,9 +851,9 @@ export function DeliveryPanel() {
           }
 
           const msg =
-            `🚚 *Suchi Chakki — Pickup Update* 🚚\n\n` +
+            `🚚 *${storeName} — Pickup Update* 🚚\n\n` +
             `Assalam-o-Alaikum ${cName || 'Customer'}!\n\n` +
-            `Our rider *${user?.name || 'Suchi Chakki Rider'}* is currently on the way to your location to pick up your items. 🛵💨\n\n` +
+            `Our rider *${user?.name || `${storeName} Rider`}* is currently on the way to your location to pick up your items. 🛵💨\n\n` +
             `📦 *ITEMS TO BE PICKED UP:*\n` +
             `${itemsText}\n` +
             `📍 *Pickup Address:* ${order.deliveryAddress || order.shipping_address || 'Not provided'}\n\n` +

@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { API_BASE_URL } from '../../../../config';
 import { deductFromInventory } from '../../../../utils/inventoryUtils';
 import { sendWhatsAppMessage } from '../../../../utils/whatsappHelper';
+import { getCachedStoreName } from '../../../../store/StoreContext';
 import { matchesOrderSearch } from './orderSearch';
 
 export function useTodaysWorkData() {
@@ -12,7 +13,7 @@ export function useTodaysWorkData() {
   const [capacity, setCapacity] = useState(null);
   const [activePersonnel, setActivePersonnel] = useState([]);
   const [heavyThreshold, setHeavyThreshold] = useState(15);
-  const [storeName, setStoreName] = useState('Suchi Chakki');
+  const [storeName, setStoreName] = useState(() => getCachedStoreName());
   const [searchQuery, setSearchQuery] = useState('');
 
   const sortByFIFO = useCallback((list) => {
@@ -174,7 +175,7 @@ export function useTodaysWorkData() {
               if (found && found.phone) targetPhone = found.phone;
             }
             if (targetPhone) {
-              const message = `Assalam-o-Alaikum *${personnelName}*! 👋\n\nApko Suchi Chakki ki taraf se nayi Pickup Request assign hui hai:\n📦 *Pickup Request #${orderId}*\n\nBara-e-meherbani Delivery Portal check karein aur waqt par mukammal karein.\nShukriya!`;
+              const message = `Assalam-o-Alaikum *${personnelName}*! 👋\n\nApko ${storeName} ki taraf se nayi Pickup Request assign hui hai:\n📦 *Pickup Request #${orderId}*\n\nBara-e-meherbani Delivery Portal check karein aur waqt par mukammal karein.\nShukriya!`;
               sendWhatsAppMessage(targetPhone, message);
             }
           } else {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { useStore } from '@/store/StoreContext';
 import './TrackingStatusScreens.css';
 
 export function TrackingLoading() {
@@ -27,6 +28,7 @@ export function TrackingError({ message }) {
 }
 
 export function TrackingDelivered({ orderInfo }) {
+  const { storeName } = useStore();
   return (
     <div className="live-tracking-delivered">
       <div className="delivered-card">
@@ -38,7 +40,7 @@ export function TrackingDelivered({ orderInfo }) {
         {orderInfo?.driver_name && (
           <p className="delivered-driver">Delivered by <strong>{orderInfo.driver_name}</strong></p>
         )}
-        <p className="delivered-thanks">Thank you for choosing Suchi Chakki! ⭐</p>
+        <p className="delivered-thanks">Thank you for choosing {storeName}! ⭐</p>
       </div>
     </div>
   );

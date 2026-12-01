@@ -6,6 +6,7 @@ import { Badge } from '../../components/common/badge';
 import { CheckCircle, Clock, MapPin, Phone, User, Package, Printer, FileDown, Loader2, CalendarClock, Timer, Weight, ArrowRight, Zap, AlertTriangle, AlertCircle, History, SplitSquareHorizontal, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { API_BASE_URL } from '../../config';
+import { getCachedStoreName } from '../../store/StoreContext';
 import { downloadBillPDF } from '../../utils/billPdfUtils';
 import { deductFromInventory } from '../../utils/inventoryUtils';
 import { PrintSlip } from './PrintSlip';
@@ -280,8 +281,9 @@ export function TodaysWork() {
         addressSection = `*DELIVERY ADDRESS:* ${order.shipping_address || order.deliveryAddress}\n`;
     }
 
+    const currentStoreName = getCachedStoreName();
     const message = `
-*SUCHI CHAKKI* - Fresh Flour Daily 🌾
+*${currentStoreName.toUpperCase()}* - Fresh Flour Daily 🌾
 -----------------------------------
 Assalam-o-Alaikum / Hello *${customerName}*! 👋
 Your order is now *READY* for ${orderType}.
@@ -295,7 +297,7 @@ ${itemsText}-----------------------------------
 ${priceBreakdown}
 ${addressSection}-----------------------------------
 Thank you for your business!
-Suchi Chakki — Pure & Fresh Processing
+${currentStoreName} — Pure & Fresh Processing
 `.trim();
     
     const encodedMessage = encodeURIComponent(message);
@@ -643,7 +645,7 @@ Suchi Chakki — Pure & Fresh Processing
         </tbody>
       </table>
       <div style="margin-top: 20px; border-top: 1px dashed #000; padding-top: 6px; font-size: 8px; text-align: center; color: #555;">
-        End of Today's Work List • Suchi Chakki Software System
+        End of Today's Work List • ${getCachedStoreName()} Software System
       </div>
     `;
 

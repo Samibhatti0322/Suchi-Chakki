@@ -15,6 +15,28 @@ const BG_IMAGES = [
   "https://images.unsplash.com/photo-1565607052745-35f8c6ba59b1?w=800&auto=format&fit=crop&q=70",
 ];
 
+// --- Client-side OTP brute-force protection helpers ---
+const OTP_SEND_KEY = 'fp_otp_send';
+const OTP_FAIL_KEY = 'fp_otp_fail';
+const OTP_SEND_LIMIT = 3;   // max 3 OTP send requests per session window
+const OTP_FAIL_LIMIT = 5;   // max 5 wrong OTP entries before lockout
+const OTP_SEND_WINDOW = 15 * 60 * 1000;  // 15 minutes
+const OTP_FAIL_WINDOW = 15 * 60 * 1000;  // 15 minutes
+const OTP_RESEND_COOLDOWN = 60;           // 60 seconds between resends
+
+function getRateData(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function setRateData(key, data) {
+  try { sessionStorage.setItem(key, JSON.stringify(data)); } catch {}
+}
+function clearRateData(key) {
+  try { sessionStorage.removeItem(key); } catch {}
+}
+
 export function ForgotPassword() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -25,6 +47,73 @@ export function ForgotPassword() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [currentBg, setCurrentBg] = useState(0);
+
+  // Client-side rate-limit states
+  const [sendLocked, setSendLocked] = useState(false);
+  const [sendLockMsg, setSendLockMsg] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0); // seconds
+  const [otpAttemptLocked, setOtpAttemptLocked] = useState(false);
+  const [otpLockMsg, setOtpLockMsg] = useState('');
+
+  // Resend cooldown ticker
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const id = setTimeout(() => setResendCooldown(c => c - 1), 1000);
+    return () => clearTimeout(id);
+  }, [resendCooldown]);
+
+  // Check if OTP send is locked on mount (page refresh restore)
+  useEffect(() => {
+    const data = getRateData(OTP_SEND_KEY);
+    if (data && data.count >= OTP_SEND_LIMIT && Date.now() < data.resetAt) {
+      const mins = Math.ceil((data.resetAt - Date.now()) / 60000);
+      setSendLocked(true);
+      setSendLockMsg(`Too many OTP requests. Try again in ${mins} minute(s).`);
+    }
+    const failData = getRateData(OTP_FAIL_KEY);
+    if (failData && failData.count >= OTP_FAIL_LIMIT && Date.now() < failData.resetAt) {
+      const mins = Math.ceil((failData.resetAt - Date.now()) / 60000);
+      setOtpAttemptLocked(true);
+      setOtpLockMsg(`Too many wrong attempts. Try again in ${mins} minute(s).`);
+    }
+  }, []);
+
+  // Track & check OTP send limit
+  const checkAndRecordSend = () => {
+    const now = Date.now();
+    let data = getRateData(OTP_SEND_KEY);
+    if (!data || now > data.resetAt) {
+      data = { count: 0, resetAt: now + OTP_SEND_WINDOW };
+    }
+    if (data.count >= OTP_SEND_LIMIT) {
+      const mins = Math.ceil((data.resetAt - now) / 60000);
+      setSendLocked(true);
+      setSendLockMsg(`Too many OTP requests. Try again in ${mins} minute(s).`);
+      return false;
+    }
+    data.count += 1;
+    setRateData(OTP_SEND_KEY, data);
+    return true;
+  };
+
+  // Track & check OTP verify fail limit
+  const recordOtpFail = () => {
+    const now = Date.now();
+    let data = getRateData(OTP_FAIL_KEY);
+    if (!data || now > data.resetAt) {
+      data = { count: 0, resetAt: now + OTP_FAIL_WINDOW };
+    }
+    data.count += 1;
+    setRateData(OTP_FAIL_KEY, data);
+    if (data.count >= OTP_FAIL_LIMIT) {
+      const mins = Math.ceil((data.resetAt - now) / 60000);
+      setOtpAttemptLocked(true);
+      setOtpLockMsg(`Too many wrong attempts. Try again in ${mins} minute(s).`);
+    } else {
+      const remaining = OTP_FAIL_LIMIT - data.count;
+      toast.error(t(`Invalid OTP. ${remaining} attempt(s) remaining.`));
+    }
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -41,6 +130,19 @@ export function ForgotPassword() {
       return;
     }
 
+    // Client-side send limit
+    if (sendLocked) {
+      toast.error(t(sendLockMsg));
+      return;
+    }
+    if (!checkAndRecordSend()) return;
+
+    // Resend cooldown (after first send, wait 60s before resend)
+    if (resendCooldown > 0) {
+      toast.error(t(`Please wait ${resendCooldown}s before requesting another OTP.`));
+      return;
+    }
+
     setIsLoading(true);
     try {
       const response = await fetch(`${API_BASE_URL}/forgot_password.php`, {
@@ -50,8 +152,13 @@ export function ForgotPassword() {
       });
       const data = await response.json();
 
-      if (data.success) {
+      if (response.status === 429) {
+        setSendLocked(true);
+        setSendLockMsg(data.message || 'Too many OTP requests. Please wait before retrying.');
+        toast.error(data.message || t('Too many OTP requests. Please wait.'));
+      } else if (data.success) {
         setStep(2);
+        setResendCooldown(OTP_RESEND_COOLDOWN);
         toast.success(t('OTP has been sent to your email address.'));
       } else {
         toast.error(data.message || t('Failed to send OTP.'));
@@ -93,6 +200,10 @@ export function ForgotPassword() {
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
+    if (otpAttemptLocked) {
+      toast.error(t(otpLockMsg));
+      return;
+    }
     if (otp.length !== 6) {
       toast.error(t('OTP must be 6 digits.'));
       return;
@@ -108,11 +219,17 @@ export function ForgotPassword() {
       });
       const data = await response.json();
 
-      if (data.success) {
+      if (response.status === 429) {
+        setOtpAttemptLocked(true);
+        setOtpLockMsg(data.message || 'Too many wrong OTP attempts. Please wait before retrying.');
+        toast.error(data.message || t('Too many wrong OTP attempts. Please wait.'));
+      } else if (data.success) {
+        clearRateData(OTP_FAIL_KEY);
+        clearRateData(OTP_SEND_KEY);
         toast.success(t('Password reset successful! Please log in.'));
         navigate('/login/customer');
       } else {
-        toast.error(data.message || t('Failed to reset password.'));
+        recordOtpFail();
       }
     } catch (error) {
       toast.error(t('An error occurred. Please try again.'));
@@ -227,9 +344,21 @@ export function ForgotPassword() {
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? t('Sending...') : t('Send OTP')}
+                  <Button type="submit" className="w-full" disabled={isLoading || sendLocked || resendCooldown > 0}>
+                    {isLoading
+                      ? t('Sending...')
+                      : sendLocked
+                      ? t(sendLockMsg)
+                      : resendCooldown > 0
+                      ? `${t('Resend in')} ${resendCooldown}s`
+                      : t('Send OTP')}
                   </Button>
+
+                  {sendLocked && (
+                    <p style={{ fontSize: '0.78rem', color: '#dc2626', textAlign: 'center', marginTop: '0.25rem' }}>
+                      🔒 {t(sendLockMsg)}
+                    </p>
+                  )}
 
                   <div className="text-center text-sm">
                     <p className="text-muted-foreground">
@@ -314,17 +443,33 @@ export function ForgotPassword() {
                     </p>
                   </div>
 
-                  <Button type="submit" className="w-full" disabled={isLoading}>
+                  {otpAttemptLocked && (
+                    <p style={{ fontSize: '0.78rem', color: '#dc2626', textAlign: 'center' }}>
+                      🔒 {t(otpLockMsg)}
+                    </p>
+                  )}
+
+                  <Button type="submit" className="w-full" disabled={isLoading || otpAttemptLocked}>
                     {isLoading ? t('Resetting...') : t('Reset Password')}
                   </Button>
 
                   <div className="text-center text-sm">
                     <button
                       type="button"
+                      disabled={resendCooldown > 0 || sendLocked}
                       onClick={() => { setStep(1); setOtp(''); setNewPassword(''); }}
-                      style={{ color: 'var(--primary)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 500 }}
+                      style={{
+                        color: resendCooldown > 0 || sendLocked ? 'var(--muted-foreground)' : 'var(--primary)',
+                        background: 'none', border: 'none',
+                        cursor: resendCooldown > 0 || sendLocked ? 'not-allowed' : 'pointer',
+                        fontSize: '0.875rem', fontWeight: 500
+                      }}
                     >
-                      {t('Resend OTP')}
+                      {resendCooldown > 0
+                        ? `${t('Resend OTP')} (${resendCooldown}s)`
+                        : sendLocked
+                        ? t('OTP send limit reached')
+                        : t('Resend OTP')}
                     </button>
                   </div>
                 </form>

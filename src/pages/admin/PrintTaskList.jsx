@@ -32,7 +32,7 @@ const LogoSVG = ({ size = 48 }) => (
 
 export function PrintTaskList({ orders = [], title = "TOMORROW'S TASK LIST", open = false, onClose = () => {} }) {
 
-  const [storeSettings, setStoreSettings] = useState({ name: "SUCHI CHAKKI", address: "", phone: "", tagline: "", logo: "" });
+  const [storeSettings, setStoreSettings] = useState({ name: "ATTA CHAKKI", address: "", phone: "", tagline: "", logo: "" });
 
   useEffect(() => {
     if (open) {
@@ -41,7 +41,7 @@ export function PrintTaskList({ orders = [], title = "TOMORROW'S TASK LIST", ope
         .then(data => {
           if (data.success && data.settings) {
             setStoreSettings({
-              name: data.settings.storeName || "SUCHI CHAKKI",
+              name: data.settings.storeName || "ATTA CHAKKI",
               address: data.settings.address || "",
               phone: data.settings.phone || "",
               tagline: data.settings.tagline || "Pure & Fresh Processing",

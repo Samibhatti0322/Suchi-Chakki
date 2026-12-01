@@ -5,6 +5,7 @@ import { Printer, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { API_BASE_URL } from '../../config';
 import { printWindowHtml } from '../../utils/printHelpers';
+import { getCachedStoreName } from '../../store/StoreContext';
 
 const LogoSVG = ({ size = 48 }) => (
   <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -23,7 +24,7 @@ const LogoSVG = ({ size = 48 }) => (
 );
 
 export function PrintExpenseReport({ expenses, dateRangeLabel, open, onClose }) {
-  const [storeSettings, setStoreSettings] = useState({ name: "SUCHI CHAKKI", address: "", phone: "", tagline: "", logo: "" });
+  const [storeSettings, setStoreSettings] = useState({ name: getCachedStoreName().toUpperCase(), address: "", phone: "", tagline: "", logo: "" });
 
   useEffect(() => {
     if (open) {
@@ -32,7 +33,7 @@ export function PrintExpenseReport({ expenses, dateRangeLabel, open, onClose }) 
         .then(data => {
           if (data.success && data.settings) {
             setStoreSettings({
-              name: data.settings.storeName || "SUCHI CHAKKI",
+              name: data.settings.storeName || getCachedStoreName().toUpperCase(),
               address: data.settings.address || "",
               phone: data.settings.phone || "",
               tagline: data.settings.tagline || "Pure & Fresh Processing",

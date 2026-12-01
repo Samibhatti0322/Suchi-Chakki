@@ -1,51 +1,11 @@
-import { useState, useEffect } from 'react';
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/common/button';
-import { cn } from '@/components/common/utils';
 import { useDynamicTranslation } from '@/hooks/useDynamicTranslation';
-import { API_BASE_URL } from '@/config';
-
-const DEFAULT_SETTINGS = {
-  storeName: "Suchi Chakki",
-  phone: "+92 3228483029",
-  email: "suchichakki@gmail.com",
-  address: "Thokar Niaz Baig, Near Canal Road, Lahore",
-  openingTime: "08:00",
-  closingTime: "20:00",
-  announcement: ""
-};
+import { useStore } from '@/store/StoreContext';
 
 export function Footer() {
   const { t, tDynamic } = useDynamicTranslation();
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
-  const fetchSettings = async () => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/get_store_settings.php`);
-      const data = await response.json();
-      if (data.success && data.settings) {
-        setSettings(prev => ({ ...prev, ...data.settings }));
-      }
-    } catch (error) {
-      console.error("Could not load store settings for footer:", error);
-    }
-  };
-
-  useEffect(() => {
-    // Fetch settings from API
-    fetchSettings();
-
-    // Listen for settings updates from admin panel
-    const handleSettingsUpdate = () => {
-      fetchSettings();
-    };
-
-    window.addEventListener('settingsUpdated', handleSettingsUpdate);
-
-    return () => {
-      window.removeEventListener('settingsUpdated', handleSettingsUpdate);
-    };
-  }, []);
+  const { storeSettings: settings } = useStore();
 
   const scrollToTop = () => {
     window.scrollTo({

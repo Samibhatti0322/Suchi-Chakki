@@ -9,11 +9,12 @@ import { Card } from '../../components/common/card';
 import { ImageUploadInput } from '../../components/common/ImageUploadInput';
 import { toast } from 'sonner';
 import { API_BASE_URL } from '../../config';
+import { getCachedStoreName } from '../../store/StoreContext';
 
 export function Settings() {
   const { t } = useTranslation();
   const [settings, setSettings] = useState({
-    storeName: "Suchi Chakki",
+    storeName: getCachedStoreName(),
     logo: "",
     phone: '+92 3228483029',
     email: 'info@gristmill.com',

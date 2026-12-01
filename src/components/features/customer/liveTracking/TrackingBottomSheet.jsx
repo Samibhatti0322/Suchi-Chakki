@@ -1,5 +1,6 @@
 import React from 'react';
 import { MapPin, Phone, Navigation, Clock, Truck, Loader2, Shield, Star, Package } from 'lucide-react';
+import { useStore } from '@/store/StoreContext';
 import './TrackingBottomSheet.css';
 
 // Time ago helper
@@ -20,6 +21,7 @@ function formatSpeed(speedMs) {
 }
 
 export function TrackingBottomSheet({ eta, distance, driverLocation, orderInfo, lastUpdateTime, driverOffline }) {
+  const { storeName } = useStore();
   return (
     <div className="tracking-bottom-sheet">
       {/* ETA Header */}
@@ -136,7 +138,7 @@ export function TrackingBottomSheet({ eta, distance, driverLocation, orderInfo, 
 
       {/* Branding Footer */}
       <div className="tracking-footer">
-        <p>🌾 Powered by <strong>Suchi Chakki</strong></p>
+        <p>🌾 Powered by <strong>{storeName}</strong></p>
       </div>
     </div>
   );

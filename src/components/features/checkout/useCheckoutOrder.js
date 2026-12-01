@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { API_BASE_URL } from '../../../config';
+import { getCachedStoreName } from '../../../store/StoreContext';
 
 const NON_LAHORE_CITIES = [
   'faisalabad', 'karachi', 'islamabad', 'rawalpindi', 'multan', 'gujranwala', 'peshawar', 
@@ -58,7 +59,7 @@ export function useCheckoutOrder({
   });
   const [bankDetails, setBankDetails] = useState({
     bank_name: 'Meezan Bank',
-    account_name: 'Suchi Chakki',
+    account_name: getCachedStoreName(),
     account_number: '0123-4567890',
     iban: 'PK00 MEZN 0000 0000 0000 0000'
   });

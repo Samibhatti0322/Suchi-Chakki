@@ -8,19 +8,12 @@ import { Textarea } from '../../components/common/textarea';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../../config';
-
-const DEFAULT_SETTINGS = {
-  storeName: "Suchi Chakki",
-  phone: "+92 3228483029",
-  email: "suchichakki@gmail.com",
-  address: "Thokar Niaz Baig, Near Canal Road, Lahore, Pakistan",
-  openingTime: "08:00",
-  closingTime: "20:00"
-};
+import { useStore } from '../../store/StoreContext';
+import { SEO } from '../../components/common/SEO';
 
 export function Contact() {
   const { t } = useTranslation();
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const { storeSettings: settings, storeName } = useStore();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -30,22 +23,6 @@ export function Contact() {
     message: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        const response = await fetch(`${API_BASE_URL}/get_store_settings.php`);
-        const data = await response.json();
-        if (data.success && data.settings) {
-          setSettings(prev => ({ ...prev, ...data.settings }));
-        }
-      } catch (error) {
-        console.error("Could not load store settings:", error);
-        // Keep defaults if API is unavailable
-      }
-    };
-    fetchSettings();
-  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

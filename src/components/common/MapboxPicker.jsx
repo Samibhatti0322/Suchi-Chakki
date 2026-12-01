@@ -68,7 +68,7 @@ export function MapboxPicker({
     // agar mapbox na chale to openstreetmap se try karna
     try {
       const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=en`;
-      const res = await fetch(url, { headers: { 'User-Agent': 'SuchiChakki-DeliveryApp/1.0' } });
+      const res = await fetch(url, { headers: { 'User-Agent': 'AttaChakki-DeliveryApp/1.0' } });
       if (res.ok) {
         const data = await res.json();
         if (data && (data.address || data.display_name)) {
@@ -154,7 +154,7 @@ export function MapboxPicker({
     // agar mapbox na mile to openstreetmap search
     try {
       const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&limit=5&addressdetails=1&accept-language=en&viewbox=${LAHORE_BOUNDS.minLng},${LAHORE_BOUNDS.maxLat},${LAHORE_BOUNDS.maxLng},${LAHORE_BOUNDS.minLat}&bounded=1`;
-      const res = await fetch(url, { headers: { 'User-Agent': 'SuchiChakki-DeliveryApp/1.0' } });
+      const res = await fetch(url, { headers: { 'User-Agent': 'AttaChakki-DeliveryApp/1.0' } });
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {

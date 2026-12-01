@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { API_BASE_URL } from '../../../../config';
 import { sendWhatsAppMessage } from '../../../../utils/whatsappHelper';
+import { getCachedStoreName } from '../../../../store/StoreContext';
 import { useCancelOrder } from '../../../../hooks/useCancelOrder';
 
 export function useNewOrders() {
@@ -169,7 +170,8 @@ export function useNewOrders() {
             if (found && found.phone) targetPhone = found.phone;
           }
           if (targetPhone) {
-            const message = `Assalam-o-Alaikum *${personnelName}*! 👋\n\nApko Suchi Chakki ki taraf se naya Order assign hua hai:\n📦 *Order #${orderId}*\n\nBara-e-meherbani Delivery Portal check karein aur waqt par mukammal karein.\nShukriya!`;
+            const storeName = getCachedStoreName();
+            const message = `Assalam-o-Alaikum *${personnelName}*! 👋\n\nApko ${storeName} ki taraf se naya Order assign hua hai:\n📦 *Order #${orderId}*\n\nBara-e-meherbani Delivery Portal check karein aur waqt par mukammal karein.\nShukriya!`;
             sendWhatsAppMessage(targetPhone, message);
           }
         }

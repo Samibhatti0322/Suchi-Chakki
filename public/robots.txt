@@ -1,8 +1,29 @@
+# Robots.txt for Production
 User-agent: *
 Allow: /
+Allow: /contact
+Allow: /reviews
+Allow: /track-order
+Allow: /login/customer
+Allow: /signup/customer
+
 Disallow: /admin
+Disallow: /admin/
 Disallow: /delivery
 Disallow: /checkout
 Disallow: /account
+Disallow: /track/
+Disallow: /order-confirmation/
+Disallow: /forgot-password
+Disallow: /api/
+Disallow: /Atta_Chakki_API/
 
-Sitemap: https://apnichakki897.great-site.net/sitemap.xml
+# Googlebot & Bingbot specific
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Update YOUR_DOMAIN.com with your live production domain (or point to your PHP API sitemap.php)
+Sitemap: https://YOUR_DOMAIN.com/sitemap.php

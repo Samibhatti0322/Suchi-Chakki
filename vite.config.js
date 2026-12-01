@@ -28,14 +28,30 @@ export default defineConfig({
           '**/vendor-excel-*.js',
           '**/vendor-charts-*.js',
         ],
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/(res\.cloudinary\.com|images\.unsplash\.com)\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'cdn-images-cache',
+              expiration: {
+                maxEntries: 120,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+        ],
         importScripts: ['https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js']
       },
       devOptions: {
         enabled: false,
       },
       manifest: {
-        name: 'Suchi Chakki',
-        short_name: 'Suchi Chakki',
+        name: 'Atta Chakki',
+        short_name: 'Atta Chakki',
         description: 'Fresh, hygienic, and authentic Chakki Atta and premium spices delivered straight to your doorstep.',
         theme_color: '#8b6f47',
         background_color: '#ffffff',
@@ -82,8 +98,14 @@ export default defineConfig({
   optimizeDeps: {
     include: ['mapbox-gl'],
   },
+  esbuild: {
+    drop: ['console', 'debugger'],
+  },
   build: {
     target: 'es2020',
+    minify: 'esbuild',
+    cssMinify: true,
+    sourcemap: false,
     cssCodeSplit: true,
     chunkSizeWarningLimit: 1000,
     rollupOptions: {

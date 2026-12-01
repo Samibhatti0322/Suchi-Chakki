@@ -425,7 +425,7 @@ export const BankDetailsEditDialog = ({
             <Label htmlFor="editAccountName">{t("Account Title")}</Label>
             <Input
               id="editAccountName"
-              placeholder="e.g. Suchi Chakki"
+              placeholder="e.g. Your Store Name"
               value={editBankForm.account_name}
               onChange={(e) =>
                 setEditBankForm &&
