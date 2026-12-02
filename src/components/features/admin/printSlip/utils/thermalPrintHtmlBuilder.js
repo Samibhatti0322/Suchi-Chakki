@@ -204,6 +204,10 @@ export function buildThermalPrintHtml({
         <p>${isUrdu ? '🙏 آپ کے آرڈر کا بہت شکریہ!' : '🙏 Thank you for your order!'}</p>
         <p style="margin-top:2px;">${isUrdu ? `دوبارہ ${storeSettings.name} تشریف لائیں` : `Visit ${storeSettings.name} again`}</p>
         <p style="color:#999;margin-top:2px;">${storeSettings.address}</p>
+        <div style="margin-top:6px;padding-top:5px;border-top:1px dashed #ccc;font-size:9px;color:#666;">
+          <p style="font-weight:700;color:#444;">${isUrdu ? 'سافٹ ویئر از: Devex Solutions' : 'Powered by Devex Solutions'}</p>
+          <p style="margin-top:1px;direction:ltr;">Contact: 03228483029</p>
+        </div>
       </div>
     </body>
     </html>

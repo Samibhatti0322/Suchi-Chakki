@@ -119,6 +119,14 @@ export default function SlipTotalsSummary({ order, storeSettings, financials, la
         <p className="text-[9px] text-muted-foreground mt-0.5">
           {isUrdu ? `دوبارہ ${storeSettings.name} تشریف لائیں` : `Visit ${storeSettings.name} again`}
         </p>
+        <div className="mt-2 pt-1.5 border-t border-dashed border-border/70 text-[9px] text-muted-foreground">
+          <p className="font-semibold text-foreground/80">
+            {isUrdu ? 'سافٹ ویئر از: Devex Solutions' : 'Powered by Devex Solutions'}
+          </p>
+          <p className="mt-0.5" dir="ltr">
+            Contact: 03228483029
+          </p>
+        </div>
       </div>
     </>
   );
